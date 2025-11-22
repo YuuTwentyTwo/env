@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String?
+  email        String     @unique
+  passwordHash String?
+  createdAt    DateTime   @default(now())
+  workflows    Workflow[]
+}
+
+model Workflow {
+  id          String       @id @default(cuid())
+  user        User         @relation(fields: [userId], references: [id])
+  userId      String
+  name        String
+  description String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  nodes       Node[]
+  connections Connection[]
+}
+
+model Node {
+  id         String   @id @default(cuid())
+  workflow   Workflow @relation(fields: [workflowId], references: [id])
+  workflowId String
+  type       String
+  positionX  Float
+  positionY  Float
+  config     Json
+  from       Connection[] @relation("FromNode")
+  to         Connection[] @relation("ToNode")
+}
+
+model Connection {
+  id          String   @id @default(cuid())
+  workflow    Workflow @relation(fields: [workflowId], references: [id])
+  workflowId  String
+  fromNode    Node     @relation("FromNode", fields: [fromNodeId], references: [id])
+  fromNodeId  String
+  toNode      Node     @relation("ToNode", fields: [toNodeId], references: [id])
+  toNodeId    String
+}
